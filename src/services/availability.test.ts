@@ -179,6 +179,17 @@ describe('AC1: time format and past-time rules', () => {
 });
 
 describe('AC2: duration limit boundary', () => {
+  it('rejects 0 and 121 minutes and allows 120 minutes when checking availability', () => {
+    expect(checkAvailability(720, 720, CURRENT_TIME, ROOM, BOOKINGS).available).toBe(false);
+    expect(checkAvailability(720, 840, CURRENT_TIME, ROOM, BOOKINGS).available).toBe(true);
+
+    const result = checkAvailability(720, 841, CURRENT_TIME, ROOM, BOOKINGS);
+    expect(result.available).toBe(false);
+    expect(result.reasons).toContain(
+      'Requested duration (121 min) exceeds the maximum allowed 120 minutes.'
+    );
+  });
+
   it('passes at exactly 120 minutes', () => {
     expect(validateDuration(600, 720).ok).toBe(true);
   });
