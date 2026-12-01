@@ -9,6 +9,10 @@ export const MAX_BOOKING_MINUTES = 120;
 export const INVALID_TIME_MESSAGE = 'Please select a valid time range';
 const END_BEFORE_START_MESSAGE = 'End time must be after start time.';
 
+function formatDurationExceedsMessage(duration: number): string {
+  return `Requested duration (${duration} min) exceeds the maximum allowed ${MAX_BOOKING_MINUTES} minutes.`;
+}
+
 export interface TimeRange {
   start: number;
   end: number;
@@ -48,10 +52,11 @@ export function validateInterval(
 
 /** AC2: Reject a booking longer than 120 minutes. */
 export function validateDuration(start: number, end: number): ValidationResult {
-  if (end - start > MAX_BOOKING_MINUTES) {
+  const duration = end - start;
+  if (duration > MAX_BOOKING_MINUTES) {
     return {
       ok: false,
-      reason: 'Bookings cannot exceed 120 minutes.',
+      reason: formatDurationExceedsMessage(duration),
       field: 'duration',
     };
   }
@@ -166,7 +171,9 @@ export function getTimeHints(
 
   let endHint: string | null = null;
   if (end <= start) endHint = END_BEFORE_START_MESSAGE;
-  else if (end - start > MAX_BOOKING_MINUTES) endHint = 'Booking duration cannot exceed 120 minutes.';
+  else if (end - start > MAX_BOOKING_MINUTES) {
+    endHint = formatDurationExceedsMessage(end - start);
+  }
 
   return {
     start: startHint,
