@@ -136,7 +136,7 @@ describe('time range hints', () => {
 
   it('flags durations over 120 minutes on the end field', () => {
     const hints = getTimeHints(parseTimeRange('12:00', '14:01'), CURRENT_TIME, ROOM, []);
-    expect(hints.end).toBe('Booking duration cannot exceed 120 minutes.');
+    expect(hints.end).toBe('Requested duration (121 min) exceeds the 120-minute maximum.');
   });
 
   it('flags an overlap with an existing booking, but not for blocked rooms', () => {

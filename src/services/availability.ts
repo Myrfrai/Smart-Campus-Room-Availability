@@ -48,10 +48,11 @@ export function validateInterval(
 
 /** AC2: Reject a booking longer than 120 minutes. */
 export function validateDuration(start: number, end: number): ValidationResult {
-  if (end - start > MAX_BOOKING_MINUTES) {
+  const duration = end - start;
+  if (duration > MAX_BOOKING_MINUTES) {
     return {
       ok: false,
-      reason: 'Bookings cannot exceed 120 minutes.',
+      reason: `Requested duration (${duration} min) exceeds the maximum allowed 120 minutes.`,
       field: 'duration',
     };
   }
@@ -166,7 +167,10 @@ export function getTimeHints(
 
   let endHint: string | null = null;
   if (end <= start) endHint = END_BEFORE_START_MESSAGE;
-  else if (end - start > MAX_BOOKING_MINUTES) endHint = 'Booking duration cannot exceed 120 minutes.';
+  
+  else if (end - start > MAX_BOOKING_MINUTES) {
+  endHint = `Requested duration (${end - start} min) exceeds the 120-minute maximum.`;
+}
 
   return {
     start: startHint,
